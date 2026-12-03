@@ -1,50 +1,41 @@
-# AGNT — agent de sécurité autonome 
+# AGNT
 
-Moteur : mission en langage naturel + cible → capacités → sélection dans un pool
-d'outils open source qualifiés → exécution sandboxée (bwrap, OPA fail-closed) →
-corrélation inter-outils → rapport. Architecture Source → Tool → Provider →
-Execution ; le runtime ne lit que `capabilities.yaml`, le pool est une vue dérivée.
+Autonomous security agent: takes a natural-language mission and target, maps them to capabilities, picks tools from a qualified open-source pool, runs them inside a `bwrap` sandbox with fail-closed OPA policies, correlates findings across tools, and generates a report.
 
-## Lancer la console opérationnelle
+Architecture: `Source -> Tool -> Provider -> Execution`. The runtime only reads `capabilities.yaml`; the pool is a derived view.
+
+## Running the Console
 
 ```bash
-./lancer.sh        # venv + API moteur + console sur http://127.0.0.1:8141
+./lancer.sh        # venv + engine API + console at http://127.0.0.1:8141
 ```
 
-La console vit dans `PHASE3/interface/` — servie **par l'API elle-même** (même
-origine, zéro build, zéro node). Le brief de mission est une page imprimée ; les
-résultats s'affichent sur un CRT monochrome (trois phosphores : ambre, verde,
-blanc). Le langage graphique est contractualisé dans [`DESIGN.md`](DESIGN.md).
+The UI lives in `PHASE3/interface/` and is served directly by the API (same origin, no build step, no Node required). Mission briefs render as printed sheets and outputs render on a monochrome CRT view (amber, green, white phosphor). Visual specs are defined in [`DESIGN.md`](DESIGN.md).
 
-- Sans outils installés, un run renvoie un **refus nommé** — c'est le comportement
-  attendu, pas un bug. Pour de vrais constats : `bash PHASE3/bootstrap.sh` (~3,7 Go).
-- Sans API démarrée, la page reste lisible sous bandeau **MAQUETTE** (rejeu de
-  `donnees_exemple.json`, affiché comme tel — jamais comme un résultat réel).
+- If required tools are not installed, a run returns a **named refusal** (expected behavior, not a bug). To install the full toolset: `bash PHASE3/bootstrap.sh` (~3.7 GB).
+- Without a running API, the page still loads in **MOCKUP** mode by replaying `donnees_exemple.json` (labeled clearly as mockup data, never as live results).
 
 ## Structure
 
-- `PHASE3/slice/` — le cœur (pipeline, registre, sandbox bwrap, policy OPA, extraction, clusterer, rapports).
-- `PHASE3/interface/` — **la console** (`api.py` : routes canoniques + page ; `app.js` :
-  câblage testé ; `console.js` : habillage sans données).
-- `PHASE3/` — batteries de tests (`test_*.py`), fixtures (`testrepo*`), harnais, dogfooding.
-- `PHASE1/` — le pool : catalogue, triage, fiches providers, backlog.
-- `docs/coordination/PROJECT_STATE.md` — **la source de vérité d'état et de coordination**.
-- `docs/archive/` — sédiment stratégique daté (état 30/08, concurrentiel, prompts de sessions).
-- `archive/` — produits tiers ou frontends retirés du tronc (Xalgorix dashboard, design-lab,
-  première console React), gardés par référence.
+- `PHASE3/slice/`: core engine (pipeline, registry, `bwrap` sandbox, OPA policies, extraction, clustering, reporting)
+- `PHASE3/interface/`: web console (`api.py` for canonical routes and HTML, `app.js` for tested wiring, `console.js` for UI styling)
+- `PHASE3/`: test suites (`test_*.py`), fixtures (`testrepo*`), harnesses, dogfooding
+- `PHASE1/`: tool pool (catalog, triage, provider sheets, backlog)
+- `docs/coordination/PROJECT_STATE.md`: current state and coordination source of truth
+- `docs/archive/`: dated strategy notes and session prompts
+- `archive/`: retired frontends and third-party prototypes kept for reference
 
-## Prérequis
+## Prerequisites
 
 ```bash
-python3-venv, node/npm (facultatifs)   # la console n'a plus besoin de node
-bash PHASE3/bootstrap.sh               # bwrap + OPA + outils épinglés, empreintes vérifiées (~3,7 Go)
-bash PHASE3/reconstruire_fixtures.sh   # recrée l'historique git des fixtures (gitleaks)
+python3-venv                           # Node/npm are optional
+bash PHASE3/bootstrap.sh               # bwrap + OPA + pinned tools with verified checksums (~3.7 GB)
+bash PHASE3/reconstruire_fixtures.sh   # rebuilds git history for gitleaks fixtures
 ```
 
-Machine de référence : 2 Go de RAM suffisent (contrainte mesurée et documentée).
+Reference baseline: 2 GB RAM is sufficient.
 
 ## Notes
 
-- Les fixtures `testrepo*` contiennent des **faux secrets volontaires** — ne pas
-  les « corriger », ne pas les réutiliser ailleurs.
-- Dépôt privé, pas de licence accordée à ce stade.
+- `testrepo*` fixtures contain **intentional fake secrets** for testing. Do not "fix" or reuse them.
+- Private/internal project; no license granted at this stage.
